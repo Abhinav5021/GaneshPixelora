@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ganesh Pixelora — Digital Innovations &amp; Creative Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ==========================================================================
+       DESIGN TOKENS — DAY (EDITORIAL IVORY GLASS) & NIGHT (OBSIDIAN GRAPHITE GLASS)
+       ========================================================================== */
+        :root {
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --radius-pill: 9999px;
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #0b0c0f;
+            --glass-surface: rgba(20, 22, 28, 0.64);
+            --glass-surface-hover: rgba(30, 33, 42, 0.84);
+            --glass-elevated: rgba(23, 25, 32, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --glass-border-hover: rgba(212, 175, 55, 0.45);
+            --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 20px 42px -16px rgba(0, 0, 0, 0.62);
+            --glass-shadow-hover: 0 28px 60px -12px rgba(0, 0, 0, 0.82);
+            --text-primary: #f5f5f7;
+            --text-secondary: #a4a7b2;
+            --text-muted: #707480;
+            --accent: #d4af37;
+            --accent-soft: rgba(212, 175, 55, 0.15);
+            --accent-contrast: #0b0c0f;
+            --divider: rgba(255, 255, 255, 0.08);
+            --logo-p: #f5f5f7;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f5f4f0;
+            --glass-surface: rgba(255, 255, 255, 0.68);
+            --glass-surface-hover: rgba(255, 255, 255, 0.9);
+            --glass-elevated: rgba(255, 255, 255, 0.96);
+            --glass-border: rgba(18, 19, 24, 0.09);
+            --glass-border-hover: rgba(166, 121, 18, 0.45);
+            --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+            --glass-shadow: 0 18px 36px -16px rgba(18, 19, 24, 0.09);
+            --glass-shadow-hover: 0 24px 48px -12px rgba(18, 19, 24, 0.16);
+            --text-primary: #141519;
+            --text-secondary: #535761;
+            --text-muted: #828794;
+            --accent: #a67912;
+            --accent-soft: rgba(166, 121, 18, 0.11);
+            --accent-contrast: #ffffff;
+            --divider: rgba(18, 19, 24, 0.08);
+            --logo-p: #141519;
+        }
+
+        /* ==========================================================================
+       BASE & DYNAMIC CANVAS
+       ========================================================================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            min-height: 100dvh;
+            width: 100%;
+            overflow-x: hidden;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 clamp(16px, 4vw, 36px);
+        }
+
+        /* ==========================================================================
+       GLASSMORPHISM, HOVER POP-UP & CLICK RIPPLE
+       ========================================================================== */
+        .glass-panel {
+            position: relative;
+            overflow: hidden;
+            background: var(--glass-surface);
+            backdrop-filter: blur(20px) saturate(145%);
+            -webkit-backdrop-filter: blur(20px) saturate(145%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow), var(--glass-highlight);
+            border-radius: var(--radius-md);
+            transition:
+                transform 0.35s var(--ease-out),
+                background-color 0.35s var(--ease-out),
+                border-color 0.35s var(--ease-out),
+                box-shadow 0.35s var(--ease-out);
+        }
+
+        .glass-interactive {
+            cursor: pointer;
+        }
+
+        .glass-interactive:hover {
+            transform: translateY(-6px) scale(1.012);
+            background: var(--glass-surface-hover);
+            border-color: var(--glass-border-hover);
+            box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+        }
+
+        .glass-interactive:active {
+            transform: translateY(-2px) scale(0.99);
+        }
+
+        .glass-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            background: radial-gradient(circle, var(--accent-soft) 0%, transparent 72%);
+            pointer-events: none;
+            animation: rippleWave 0.65s var(--ease-out) forwards;
+        }
+
+        @keyframes rippleWave {
+            to {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes gentleFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .float-subtle {
+            animation: gentleFloat 6s ease-in-out infinite;
+        }
+
+        /* ==========================================================================
+       HEADER & DAY/NIGHT SWITCHER
+       ========================================================================== */
+        .site-header {
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+            padding: 0 clamp(12px, 3vw, 24px);
+        }
+
+        .nav-bar {
+            max-width: 1240px;
+            margin: 0 auto;
+            min-height: 64px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-radius: var(--radius-pill);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.06em;
+        }
+
+        .brand-sub {
+            font-size: 0.62rem;
+            letter-spacing: 0.16em;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.25s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px;
+            border-radius: var(--radius-pill);
+            background: var(--glass-surface);
+            border: 1px solid var(--glass-border);
+        }
+
+        .theme-opt {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: all 0.25s var(--ease-out);
+        }
+
+        .theme-opt.active {
+            background: var(--accent);
+            color: var(--accent-contrast);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-pill);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.28s var(--ease-out);
+            white-space: nowrap;
+        }
+
+        .btn-sm {
+            padding: 7px 14px;
+            font-size: 0.78rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .btn-glass {
+            background: var(--glass-surface);
+            color: var(--text-primary);
+            border-color: var(--glass-border);
+        }
+
+        .btn-glass:hover {
+            border-color: var(--glass-border-hover);
+            background: var(--glass-surface-hover);
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================================================
+       HERO SECTION
+       ========================================================================== */
+        .hero {
+            min-height: calc(100dvh - 88px);
+            display: flex;
+            align-items: center;
+            padding: clamp(32px, 5vw, 64px) 0;
+        }
+
+        .hero-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: clamp(24px, 4vw, 48px);
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--accent-soft);
+            border: 1px solid var(--glass-border-hover);
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4.4vw, 3.45rem);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+            color: var(--text-secondary);
+            max-width: 550px;
+            margin-bottom: 26px;
+        }
+
+        .hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .metric-card {
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+        }
+
+        .metric-value {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .metric-label {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+        }
+
+        .hero-showcase {
+            padding: 14px;
+            border-radius: var(--radius-lg);
+        }
+
+        .showcase-media {
+            position: relative;
+            aspect-ratio: 4 / 3.8;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .showcase-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s var(--ease-out);
+        }
+
+        .hero-showcase:hover .showcase-media img {
+            transform: scale(1.05);
+        }
+
+        .showcase-overlay {
+            position: absolute;
+            left: 14px;
+            right: 14px;
+            bottom: 14px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background: rgba(12, 13, 17, 0.76);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* ==========================================================================
+       SECTIONS & AUTO SHOOT CAROUSEL
+       ========================================================================== */
+        section {
+            padding: clamp(52px, 7vw, 88px) 0;
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .section-kicker {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.55rem, 3vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .section-desc {
+            color: var(--text-secondary);
+            max-width: 480px;
+            font-size: 0.92rem;
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-pills {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 5px;
+            border-radius: var(--radius-pill);
+        }
+
+        .filter-btn {
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s var(--ease-out);
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            font-weight: 600;
+        }
+
+        .carousel-track {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: calc(33.333% - 14px);
+            gap: 20px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            padding: 8px 2px 14px;
+        }
+
+        .carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .shoot-card {
+            scroll-snap-align: start;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .shoot-thumb {
+            position: relative;
+            aspect-ratio: 16 / 10;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+        }
+
+        .shoot-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.55s var(--ease-out);
+        }
+
+        .shoot-card:hover .shoot-thumb img {
+            transform: scale(1.06);
+        }
+
+        .shoot-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: rgba(11, 12, 15, 0.74);
+            color: #f5f5f7;
+            backdrop-filter: blur(10px);
+        }
+
+        .shoot-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 0 4px 4px;
+        }
+
+        .shoot-title {
+            font-family: var(--font-display);
+            font-size: 0.98rem;
+            font-weight: 600;
+        }
+
+        .shoot-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .shoot-action {
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .carousel-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .carousel-dots {
+            display: flex;
+            gap: 7px;
+        }
+
+        .dot {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+            border: none;
+            background: var(--glass-border);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .dot.active {
+            width: 34px;
+            background: var(--accent);
+        }
+
+        .carousel-arrows {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        /* ==========================================================================
+       SERVICES, WORKFLOW, REVIEWS, CONTACT & FOOTER
+       ========================================================================== */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .service-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .service-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .service-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .service-link {
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .stack-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .list-card {
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .list-card h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .list-card p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+
+        .step-badge {
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 6px 10px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .review-item {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stars {
+            color: var(--accent);
+            letter-spacing: 2px;
+            font-size: 0.88rem;
+        }
+
+        .reviewer-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid var(--divider);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .reviewer-row strong {
+            color: var(--text-primary);
+        }
+
+        .enquiry-box {
+            padding: clamp(24px, 4vw, 44px);
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 36px;
+            align-items: center;
+        }
+
+        .enquiry-info p {
+            color: var(--text-secondary);
+            margin: 12px 0 20px;
+            font-size: 0.92rem;
+        }
+
+        .contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.88rem;
+        }
+
+        .contact-details a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--glass-border);
+            background: var(--glass-surface);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+        }
+
+        .site-footer {
+            border-top: 1px solid var(--divider);
+            padding: 28px 0 40px;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+        }
+
+        .site-footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* ==========================================================================
+       LIGHTBOX MODAL & RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: rgba(8, 9, 12, 0.78);
+            backdrop-filter: blur(14px);
+            display: none;
+            place-items: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.open {
+            display: grid;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 760px;
+            padding: 20px;
+            background: var(--glass-elevated);
+        }
+
+        .modal-img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .modal-footer h3 {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            margin-bottom: 4px;
+        }
+
+        .modal-footer p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 980px) {
+            .hero {
+                min-height: auto;
+            }
+
+            .hero-grid,
+            .split-grid,
+            .enquiry-box {
+                grid-template-columns: 1fr;
+            }
+
+            .services-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .carousel-track {
+                grid-auto-columns: calc(50% - 10px);
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .services-grid,
+            .form-grid,
+            .hero-metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .carousel-track {
+                grid-auto-columns: 90%;
+            }
+
+            .brand-sub {
+                display: none;
+            }
+
+            .nav-bar .btn-primary {
+                padding: 8px 12px;
+                font-size: 0.76rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Sticky Glass Header + Day/Night Switcher -->
+    <header class="site-header">
+        <nav class="nav-bar glass-panel" aria-label="Primary Navigation">
+            <a href="#top" class="brand">
+                <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <defs>
+                        <linearGradient id="gpGold" x1="12" y1="12" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#F6D365" />
+                            <stop offset="55%" stop-color="#D4AF37" />
+                            <stop offset="100%" stop-color="#A67912" />
+                        </linearGradient>
+                    </defs>
+                    <path
+                        d="M72 16H46C27.2 16 14 29.4 14 48C14 66.6 27.2 80 46 80H78V48H58V60H66V68H46C34.2 68 26 59.8 26 48C26 36.2 34.2 28 46 28H72V16Z"
+                        fill="url(#gpGold)" />
+                    <rect x="74" y="14" width="7" height="7" fill="url(#gpGold)" />
+                    <rect x="83" y="21" width="7" height="7" fill="url(#gpGold)" />
+                    <rect x="74" y="28" width="7" height="7" fill="url(#gpGold)" />
+                    <path
+                        d="M38 82V46C38 37.2 45.2 30 54 30C62.8 30 70 37.2 70 46C70 54.8 62.8 62 54 62H49V51H54C56.8 51 59 48.8 59 46C59 43.2 56.8 41 54 41C51.2 41 49 43.2 49 46V82H38Z"
+                        fill="var(--logo-p)" />
+                    <circle cx="54" cy="46" r="4.2" fill="url(#gpGold)" />
+                </svg>
+                <div class="brand-name">
+                    <span class="brand-title">GANESH PIXELORA</span>
+                    <span class="brand-sub">DIGITAL INNOVATIONS</span>
+                </div>
+            </a>
+
+            <div class="nav-links">
+                <a href="#work">Shoots</a>
+                <a href="#services">Services</a>
+                <a href="#process">Workflow</a>
+                <a href="#contact">Contact</a>
+            </div>
+
+            <div class="nav-actions">
+                <div class="theme-switch" role="group" aria-label="Day and Night Theme Switcher">
+                    <button type="button" class="theme-opt" id="btn-day" title="Day Mode"
+                        aria-label="Switch to Day Mode">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path
+                                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+                            </path>
+                        </svg>
+                    </button>
+                    <button type="button" class="theme-opt active" id="btn-night" title="Night Mode"
+                        aria-label="Switch to Night Mode">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <a href="tel:+919309801216" class="btn btn-primary">Call Now</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="top">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <div class="eyebrow">Cinematography &bull; Digital Marketing &bull; Post-Production</div>
+                    <h1>Visual storytelling built for high-growth brands.</h1>
+                    <p>
+                        Ganesh Pixelora crafts cinema-grade commercial shoots, architectural real estate walkthroughs,
+                        kinetic typography, and social media campaigns designed to stand out and convert.
+                    </p>
+                    <div class="hero-cta">
+                        <a href="#work" class="btn btn-primary">Explore Shoot Carousel</a>
+                        <a href="#contact" class="btn btn-glass">Book via WhatsApp</a>
+                    </div>
+
+                    <div class="hero-metrics">
+                        <div class="metric-card glass-panel glass-interactive">
+                            <div class="metric-value">4K / 6K</div>
+                            <div class="metric-label">Cinema Mastering</div>
+                        </div>
+                        <div class="metric-card glass-panel glass-interactive">
+                            <div class="metric-value">140+</div>
+                            <div class="metric-label">Brand Campaigns</div>
+                        </div>
+                        <div class="metric-card glass-panel glass-interactive">
+                            <div class="metric-value">24/7</div>
+                            <div class="metric-label">Studio Desk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-showcase glass-panel glass-interactive float-subtle" id="hero-reel-trigger">
+                    <div class="showcase-media">
+                        <img src="https://images.unsplash.com/photo-1579632652768-6cb9dcf85912?auto=format&fit=crop&w=1100&q=85"
+                            alt="Commercial production set and cinema camera" />
+                        <div class="showcase-overlay">
+                            <div>
+                                <div
+                                    style="font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: #d4af37; font-weight: 600;">
+                                    Studio Showreel</div>
+                                <div style="font-weight: 600; font-size: 0.95rem; margin-top: 2px;">Commercial, Brand
+                                    &amp; Architectural Films</div>
+                            </div>
+                            <span class="btn btn-primary btn-sm">Preview</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Auto Shoot Gallery Carousel -->
+        <section id="work">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <div class="section-kicker">Auto-Playing Gallery</div>
+                        <h2 class="section-title">Featured Production Shoots</h2>
+                    </div>
+
+                    <div class="filter-controls">
+                        <div class="filter-pills glass-panel" role="tablist" aria-label="Portfolio Categories">
+                            <button type="button" class="filter-btn active" data-filter="all">Overall</button>
+                            <button type="button" class="filter-btn" data-filter="cinematic">Cinematic</button>
+                            <button type="button" class="filter-btn" data-filter="typography">Typography</button>
+                            <button type="button" class="filter-btn" data-filter="real-estate">Real Estate</button>
+                        </div>
+                        <button type="button" class="btn btn-glass btn-sm" id="toggle-autoplay"
+                            aria-pressed="true">Auto: ON</button>
+                    </div>
+                </div>
+
+                <div class="carousel-wrapper" id="carousel-wrapper">
+                    <div class="carousel-track" id="shoot-carousel">
+                        <article class="shoot-card glass-panel glass-interactive" data-category="cinematic"
+                            data-title="Aurelia Horology — Macro Brand Film"
+                            data-desc="Controlled studio lighting, macro slider sequences, and calibrated color grading."
+                            data-img="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85">
+                            <div class="shoot-thumb">
+                                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80"
+                                    alt="Luxury product cinematography" />
+                                <span class="shoot-badge">Cinematic</span>
+                            </div>
+                            <div class="shoot-meta">
+                                <div>
+                                    <h3 class="shoot-title">Aurelia Horology Film</h3>
+                                    <p class="shoot-sub">Commercial Direction &bull; 4K Master</p>
+                                </div>
+                                <span class="shoot-action">View &rarr;</span>
+                            </div>
+                        </article>
+
+                        <article class="shoot-card glass-panel glass-interactive" data-category="real-estate"
+                            data-title="The Obsidian Villa — Architectural Film"
+                            data-desc="Twilight aerial framing and stabilized interior walkthroughs for real estate buyers."
+                            data-img="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=85">
+                            <div class="shoot-thumb">
+                                <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80"
+                                    alt="Luxury architectural villa" />
+                                <span class="shoot-badge">Real Estate</span>
+                            </div>
+                            <div class="shoot-meta">
+                                <div>
+                                    <h3 class="shoot-title">The Obsidian Villa</h3>
+                                    <p class="shoot-sub">Architectural Walkthrough &amp; Aerial</p>
+                                </div>
+                                <span class="shoot-action">View &rarr;</span>
+                            </div>
+                        </article>
+
+                        <article class="shoot-card glass-panel glass-interactive" data-category="typography"
+                            data-title="Kinetix Launch — Kinetic Title System"
+                            data-desc="Rhythmic typography, clean motion transitions, and crisp sound design for product launches."
+                            data-img="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=85">
+                            <div class="shoot-thumb">
+                                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=900&q=80"
+                                    alt="Kinetic typography and post suite" />
+                                <span class="shoot-badge">Typography</span>
+                            </div>
+                            <div class="shoot-meta">
+                                <div>
+                                    <h3 class="shoot-title">Kinetix Brand Launch</h3>
+                                    <p class="shoot-sub">Kinetic Typography &amp; Motion</p>
+                                </div>
+                                <span class="shoot-action">View &rarr;</span>
+                            </div>
+                        </article>
+
+                        <article class="shoot-card glass-panel glass-interactive" data-category="cinematic"
+                            data-title="Veloce Night Track — Automotive Shoot"
+                            data-desc="Low-light dynamic tracking shots with clean sound mastering and commercial cutdowns."
+                            data-img="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85">
+                            <div class="shoot-thumb">
+                                <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80"
+                                    alt="Automotive night shoot" />
+                                <span class="shoot-badge">Cinematic</span>
+                            </div>
+                            <div class="shoot-meta">
+                                <div>
+                                    <h3 class="shoot-title">Veloce Night Track</h3>
+                                    <p class="shoot-sub">Automotive &amp; Commercial Edit</p>
+                                </div>
+                                <span class="shoot-action">View &rarr;</span>
+                            </div>
+                        </article>
+
+                        <article class="shoot-card glass-panel glass-interactive" data-category="real-estate"
+                            data-title="Skyline Crest — Penthouse Showcase"
+                            data-desc="Day-to-dusk interior framing crafted for luxury residential marketing campaigns."
+                            data-img="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85">
+                            <div class="shoot-thumb">
+                                <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80"
+                                    alt="Penthouse living space" />
+                                <span class="shoot-badge">Real Estate</span>
+                            </div>
+                            <div class="shoot-meta">
+                                <div>
+                                    <h3 class="shoot-title">Skyline Crest Penthouse</h3>
+                                    <p class="shoot-sub">Interior &amp; Property Showcase</p>
+                                </div>
+                                <span class="shoot-action">View &rarr;</span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="carousel-controls">
+                        <div class="carousel-dots" id="carousel-dots" aria-label="Carousel Slides">
+                            <button type="button" class="dot active" data-index="0" aria-label="Slide 1"></button>
+                            <button type="button" class="dot" data-index="1" aria-label="Slide 2"></button>
+                            <button type="button" class="dot" data-index="2" aria-label="Slide 3"></button>
+                            <button type="button" class="dot" data-index="3" aria-label="Slide 4"></button>
+                            <button type="button" class="dot" data-index="4" aria-label="Slide 5"></button>
+                        </div>
+
+                        <div class="carousel-arrows">
+                            <button type="button" class="icon-btn glass-panel glass-interactive" id="prev-slide"
+                                aria-label="Previous Shoot">&lsaquo;</button>
+                            <button type="button" class="icon-btn glass-panel glass-interactive" id="next-slide"
+                                aria-label="Next Shoot">&rsaquo;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Grid -->
+        <section id="services">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <div class="section-kicker">What We Deliver</div>
+                        <h2 class="section-title">Studio Services</h2>
+                    </div>
+                    <p class="section-desc">
+                        From short-form social reels and brand films to architectural walkthroughs and complete
+                        post-production.
+                    </p>
+                </div>
+
+                <div class="services-grid">
+                    <div class="service-card glass-panel glass-interactive">
+                        <div>
+                            <h3>Reels Production</h3>
+                            <p>Hook-driven vertical reels, pacing, and sound design built for Instagram and YouTube
+                                growth.</p>
+                        </div>
+                        <a href="#contact" class="service-link" data-service="Reels Production">Enquire Now &rarr;</a>
+                    </div>
+
+                    <div class="service-card glass-panel glass-interactive">
+                        <div>
+                            <h3>Brand &amp; Business Films</h3>
+                            <p>Corporate profiles, founder stories, and product showcase films tailored to build trust.
+                            </p>
+                        </div>
+                        <a href="#contact" class="service-link" data-service="Brand & Business">Enquire Now &rarr;</a>
+                    </div>
+
+                    <div class="service-card glass-panel glass-interactive">
+                        <div>
+                            <h3>Events Coverage</h3>
+                            <p>Multi-angle event filming, stage highlights, and fast-turnaround recap edits.</p>
+                        </div>
+                        <a href="#contact" class="service-link" data-service="Events Coverage">Enquire Now &rarr;</a>
+                    </div>
+
+                    <div class="service-card glass-panel glass-interactive">
+                        <div>
+                            <h3>Creative Production</h3>
+                            <p>Concept direction, studio lighting, art styling, and bespoke visual storytelling.</p>
+                        </div>
+                        <a href="#contact" class="service-link" data-service="Creative Production">Enquire Now
+                            &rarr;</a>
+                    </div>
+
+                    <div class="service-card glass-panel glass-interactive">
+                        <div>
+                            <h3>Real Estate Shoots</h3>
+                            <p>Architectural photography and smooth walkthrough films for builders, brokers, and villas.
+                            </p>
+                        </div>
+                        <a href="#contact" class="service-link" data-service="Real Estate">Enquire Now &rarr;</a>
+                    </div>
+
+                    <div class="service-card glass-panel glass-interactive">
+                        <div>
+                            <h3>Post Production &amp; Editing</h3>
+                            <p>Color grading, motion titles, audio cleanup, and multi-format delivery for web and ads.
+                            </p>
+                        </div>
+                        <a href="#contact" class="service-link" data-service="Post Production">Enquire Now &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow & Reviews -->
+        <section id="process">
+            <div class="container split-grid">
+                <div>
+                    <div class="section-kicker">How We Work</div>
+                    <h2 class="section-title" style="margin-bottom: 20px;">Simple 3-Step Workflow</h2>
+                    <div class="stack-list">
+                        <div class="list-card glass-panel glass-interactive">
+                            <span class="step-badge">01</span>
+                            <div>
+                                <h3>Brief &amp; Shoot Plan</h3>
+                                <p>We align on your goals, visual mood, locations, and deliverables before shoot day.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="list-card glass-panel glass-interactive">
+                            <span class="step-badge">02</span>
+                            <div>
+                                <h3>Production &amp; Capture</h3>
+                                <p>Clean camera movement, balanced lighting, and crisp audio captured on set.</p>
+                            </div>
+                        </div>
+                        <div class="list-card glass-panel glass-interactive">
+                            <span class="step-badge">03</span>
+                            <div>
+                                <h3>Edit, Grade &amp; Delivery</h3>
+                                <p>Refined cuts, color polish, and ready-to-publish exports delivered on schedule.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="section-kicker">Client Feedback</div>
+                    <h2 class="section-title" style="margin-bottom: 20px;">Recent Studio Reviews</h2>
+                    <div class="stack-list">
+                        <div class="list-card review-item glass-panel glass-interactive">
+                            <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p>&ldquo;Ganesh Pixelora handled our property showcase with great framing and fast
+                                turnaround. Clients loved the final film.&rdquo;</p>
+                            <div class="reviewer-row">
+                                <strong>Rohan Deshmukh</strong>
+                                <span>Crestline Realty</span>
+                            </div>
+                        </div>
+                        <div class="list-card review-item glass-panel glass-interactive">
+                            <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                            <p>&ldquo;Consistent quality across our monthly brand reels and launch edits. Easy
+                                communication from brief to final export.&rdquo;</p>
+                            <div class="reviewer-row">
+                                <strong>Ananya Kulkarni</strong>
+                                <span>Studio Kinetix</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact & WhatsApp Booking -->
+        <section id="contact">
+            <div class="container">
+                <div class="enquiry-box glass-panel">
+                    <div class="enquiry-info">
+                        <div class="section-kicker">Direct Booking</div>
+                        <h2 class="section-title">Start your shoot with Ganesh Pixelora.</h2>
+                        <p>
+                            Reach out directly for commercial shoots, real estate videos, reels packages, or
+                            post-production edits.
+                        </p>
+                        <div class="contact-details">
+                            <div><strong>Phone / WhatsApp:</strong> <a href="tel:+919309801216">+91 93098 01216</a>
+                            </div>
+                            <div><strong>Email:</strong> <a
+                                    href="mailto:ganeshpixelora@gmail.com">ganeshpixelora@gmail.com</a></div>
+                            <div><strong>Website:</strong> ganeshpixelora.co.in</div>
+                        </div>
+                    </div>
+
+                    <form id="enquiry-form" class="form-grid">
+                        <input type="text" id="client-name" class="input-field" placeholder="Your Name" required />
+                        <input type="tel" id="client-phone" class="input-field" placeholder="Your Phone Number" />
+                        <select id="service-select" class="input-field form-full" aria-label="Select Service">
+                            <option value="Reels Production">Reels Production</option>
+                            <option value="Brand & Business">Brand &amp; Business</option>
+                            <option value="Events Coverage">Events Coverage</option>
+                            <option value="Creative Production">Creative Production</option>
+                            <option value="Real Estate">Real Estate</option>
+                            <option value="Post Production">Post Production</option>
+                        </select>
+                        <textarea id="project-notes" class="input-field form-full" rows="3"
+                            placeholder="Tell us about your shoot, location, and preferred dates..."></textarea>
+                        <button type="submit" class="btn btn-primary form-full">Send Booking on WhatsApp</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>&copy; 2026 Ganesh Pixelora Digital Innovations &bull; <a
+                    href="mailto:ganeshpixelora@gmail.com">ganeshpixelora@gmail.com</a></div>
+            <div class="powered-by">
+                <a href="https://www.kulswaminitech.co.in" target="_blank" rel="noopener noreferrer"
+                    style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>Powered by</span>
+                    <img src="horizontallogo.png" alt="KulswaminiTech"
+                        onerror="this.outerHTML='<strong>KulswaminiTech</strong>'" />
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox Modal -->
+    <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card glass-panel">
+            <img id="modal-img" class="modal-img" src="" alt="" />
+            <div class="modal-footer">
+                <div>
+                    <h3 id="modal-title"></h3>
+                    <p id="modal-desc"></p>
+                </div>
+                <button type="button" class="btn btn-glass" id="close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const STUDIO_PHONE = '919309801216';
+            const root = document.documentElement;
+
+            /* 1. Day / Night Switcher */
+            const btnDay = document.getElementById('btn-day');
+            const btnNight = document.getElementById('btn-night');
+
+            function applyTheme(theme) {
+                root.setAttribute('data-theme', theme);
+                btnDay.classList.toggle('active', theme === 'light');
+                btnNight.classList.toggle('active', theme === 'dark');
+                try { localStorage.setItem('gp-theme', theme); } catch (e) { }
+            }
+
+            const savedTheme = (() => {
+                try { return localStorage.getItem('gp-theme'); } catch (e) { return null; }
+            })();
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                applyTheme(savedTheme);
+            }
+
+            btnDay.addEventListener('click', () => applyTheme('light'));
+            btnNight.addEventListener('click', () => applyTheme('dark'));
+
+            /* 2. Glass Click Ripple Effect */
+            document.querySelectorAll('.glass-interactive').forEach((el) => {
+                el.addEventListener('click', function (e) {
+                    const rect = this.getBoundingClientRect();
+                    const ripple = document.createElement('span');
+                    const size = Math.max(rect.width, rect.height) * 0.65;
+                    ripple.className = 'glass-ripple';
+                    ripple.style.width = ripple.style.height = `${size}px`;
+                    ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                    ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 650);
+                });
+            });
+
+            /* 3. Dynamic Ambient Background Canvas */
+            const bgCanvas = document.getElementById('bg-canvas');
+            const bgCtx = bgCanvas.getContext('2d');
+            let particles = [];
+
+            function resizeBg() {
+                bgCanvas.width = window.innerWidth;
+                bgCanvas.height = window.innerHeight;
+            }
+
+            function initParticles() {
+                const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 32000));
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * bgCanvas.width,
+                    y: Math.random() * bgCanvas.height,
+                    r: Math.random() * 2.2 + 0.8,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: (Math.random() - 0.5) * 0.35
+                }));
+            }
+
+            function renderBg() {
+                const isDark = root.getAttribute('data-theme') === 'dark';
+                bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+                const grad = bgCtx.createRadialGradient(
+                    bgCanvas.width * 0.78,
+                    bgCanvas.height * 0.25,
+                    40,
+                    bgCanvas.width * 0.5,
+                    bgCanvas.height * 0.5,
+                    Math.max(bgCanvas.width, bgCanvas.height) * 0.85
+                );
+                if (isDark) {
+                    grad.addColorStop(0, 'rgba(212, 175, 55, 0.12)');
+                    grad.addColorStop(0.55, 'rgba(18, 20, 28, 0.26)');
+                    grad.addColorStop(1, 'rgba(11, 12, 15, 0.96)');
+                } else {
+                    grad.addColorStop(0, 'rgba(166, 121, 18, 0.12)');
+                    grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.55)');
+                    grad.addColorStop(1, 'rgba(245, 244, 240, 0.96)');
+                }
+                bgCtx.fillStyle = grad;
+                bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+                bgCtx.fillStyle = isDark ? 'rgba(212, 175, 55, 0.28)' : 'rgba(166, 121, 18, 0.22)';
+                for (const p of particles) {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = bgCanvas.width;
+                    if (p.x > bgCanvas.width) p.x = 0;
+                    if (p.y < 0) p.y = bgCanvas.height;
+                    if (p.y > bgCanvas.height) p.y = 0;
+
+                    bgCtx.beginPath();
+                    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+
+                requestAnimationFrame(renderBg);
+            }
+
+            resizeBg();
+            initParticles();
+            renderBg();
+            window.addEventListener('resize', () => {
+                resizeBg();
+                initParticles();
+            });
+
+            /* 4. Always-On Auto Shoot Carousel + Category Filters + Lightbox */
+            const carousel = document.getElementById('shoot-carousel');
+            const wrapper = document.getElementById('carousel-wrapper');
+            const slides = Array.from(carousel.querySelectorAll('.shoot-card'));
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const dots = Array.from(document.querySelectorAll('.dot'));
+            const prevBtn = document.getElementById('prev-slide');
+            const nextBtn = document.getElementById('next-slide');
+            const toggleAutoBtn = document.getElementById('toggle-autoplay');
+
+            let currentIndex = 0;
+            let autoEnabled = true;
+            let isHovered = false;
+
+            function visibleSlides() {
+                return slides.filter((s) => s.style.display !== 'none');
+            }
+
+            function goToSlide(index) {
+                const list = visibleSlides();
+                if (!list.length) return;
+                currentIndex = ((index % list.length) + list.length) % list.length;
+                const target = list[currentIndex];
+                carousel.scrollTo({ left: target.offsetLeft - carousel.offsetLeft, behavior: 'smooth' });
+                dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+            }
+
+            function advanceSlide() {
+                if (!autoEnabled || isHovered) return;
+                goToSlide(currentIndex + 1);
+            }
+
+            setInterval(advanceSlide, 3600);
+
+            toggleAutoBtn.addEventListener('click', () => {
+                autoEnabled = !autoEnabled;
+                toggleAutoBtn.textContent = autoEnabled ? 'Auto: ON' : 'Auto: PAUSED';
+                toggleAutoBtn.setAttribute('aria-pressed', String(autoEnabled));
+            });
+
+            wrapper.addEventListener('mouseenter', () => { isHovered = true; });
+            wrapper.addEventListener('mouseleave', () => { isHovered = false; });
+
+            filterBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const filter = btn.dataset.filter;
+                    slides.forEach((slide) => {
+                        const show = filter === 'all' || slide.dataset.category === filter;
+                        slide.style.display = show ? 'flex' : 'none';
+                    });
+                    goToSlide(0);
+                });
+            });
+
+            prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+            nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', () => goToSlide(Number(dot.dataset.index)));
+            });
+
+            const modal = document.getElementById('lightbox-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            const modalDesc = document.getElementById('modal-desc');
+            const closeModal = document.getElementById('close-modal');
+
+            function openLightbox(title, desc, imgSrc) {
+                modalTitle.textContent = title;
+                modalDesc.textContent = desc;
+                modalImg.src = imgSrc;
+                modalImg.alt = title;
+                modal.classList.add('open');
+                isHovered = true;
+            }
+
+            slides.forEach((card) => {
+                card.addEventListener('click', () => {
+                    openLightbox(card.dataset.title, card.dataset.desc, card.dataset.img);
+                });
+            });
+
+            document.getElementById('hero-reel-trigger').addEventListener('click', () => {
+                openLightbox(
+                    'Ganesh Pixelora — Studio Showreel',
+                    'Commercial shoots, architectural real estate walkthroughs, kinetic typography, and social media campaigns.',
+                    'https://images.unsplash.com/photo-1579632652768-6cb9dcf85912?auto=format&fit=crop&w=1200&q=85'
+                );
+            });
+
+            function hideModal() {
+                modal.classList.remove('open');
+                isHovered = false;
+            }
+
+            closeModal.addEventListener('click', hideModal);
+            modal.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
+
+            /* 5. WhatsApp Enquiry (+91 93098 01216) */
+            const serviceSelect = document.getElementById('service-select');
+            document.querySelectorAll('.service-link').forEach((link) => {
+                link.addEventListener('click', () => {
+                    if (link.dataset.service) serviceSelect.value = link.dataset.service;
+                });
+            });
+
+            document.getElementById('enquiry-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('client-name').value.trim();
+                const phone = document.getElementById('client-phone').value.trim();
+                const service = serviceSelect.value;
+                const notes = document.getElementById('project-notes').value.trim();
+
+                const text = [
+                    'Hello Ganesh Pixelora,',
+                    `Name: ${name}`,
+                    phone ? `Phone: ${phone}` : null,
+                    `Service: ${service}`,
+                    `Email: ganeshpixelora@gmail.com`,
+                    notes ? `Details: ${notes}` : null
+                ].filter(Boolean).join('\n');
+
+                window.open(`https://wa.me/${STUDIO_PHONE}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+            });
+        })();
+    </script>
+</body>
+
+
+</html>

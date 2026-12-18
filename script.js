@@ -1,523 +1,444 @@
 (function () {
-  const STUDIO_PHONE = '919309801216';
-  const root = document.documentElement;
+    const STUDIO_PHONE = '919309801216';
+    const root = document.documentElement;
 
-  /* ========================================================================
-     1. DAY / NIGHT SWITCHER
-     ======================================================================== */
-  const btnDay = document.getElementById('btn-day');
-  const btnNight = document.getElementById('btn-night');
+    const btnDay = document.getElementById('btn-day');
+    const btnNight = document.getElementById('btn-night');
 
-  function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    btnDay.classList.toggle('active', theme === 'light');
-    btnNight.classList.toggle('active', theme === 'dark');
-    try { localStorage.setItem('gp-theme', theme); } catch (e) {}
-  }
+    function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        btnDay.classList.toggle('active', theme === 'light');
+        btnNight.classList.toggle('active', theme === 'dark');
+        try { localStorage.setItem('gp-theme', theme); } catch (e) { }
+    }
 
-  const savedTheme = (() => {
-    try { return localStorage.getItem('gp-theme'); } catch (e) { return null; }
-  })();
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    applyTheme(savedTheme);
-  }
+    const savedTheme = (() => {
+        try { return localStorage.getItem('gp-theme'); } catch (e) { return null; }
+    })();
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+        applyTheme(savedTheme);
+    }
 
-  btnDay.addEventListener('click', () => applyTheme('light'));
-  btnNight.addEventListener('click', () => applyTheme('dark'));
+    btnDay.addEventListener('click', () => applyTheme('light'));
+    btnNight.addEventListener('click', () => applyTheme('dark'));
 
-  /* ========================================================================
-     2. GLASS CLICK RIPPLE EFFECT
-     ======================================================================== */
-  document.querySelectorAll('.glass-interactive').forEach((el) => {
-    el.addEventListener('click', function (e) {
-      const rect = this.getBoundingClientRect();
-      const ripple = document.createElement('span');
-      const size = Math.max(rect.width, rect.height) * 0.65;
-      ripple.className = 'glass-ripple';
-      ripple.style.width = ripple.style.height = `${size}px`;
-      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-      this.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 650);
+    document.querySelectorAll('.glass-interactive').forEach((el) => {
+        el.addEventListener('click', function (e) {
+            const rect = this.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height) * 0.65;
+            ripple.className = 'glass-ripple';
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 650);
+        });
     });
-  });
 
-  /* ========================================================================
-     3. DYNAMIC AMBIENT BACKGROUND CANVAS
-     ======================================================================== */
-  const bgCanvas = document.getElementById('bg-canvas');
-  const bgCtx = bgCanvas.getContext('2d');
-  let particles = [];
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let particles = [];
 
-  function resizeBg() {
-    bgCanvas.width = window.innerWidth;
-    bgCanvas.height = window.innerHeight;
-  }
-
-  function initParticles() {
-    const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 32000));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * bgCanvas.width,
-      y: Math.random() * bgCanvas.height,
-      r: Math.random() * 2.2 + 0.8,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35
-    }));
-  }
-
-  function renderBg() {
-    const isDark = root.getAttribute('data-theme') === 'dark';
-    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-    const grad = bgCtx.createRadialGradient(
-      bgCanvas.width * 0.78,
-      bgCanvas.height * 0.25,
-      40,
-      bgCanvas.width * 0.5,
-      bgCanvas.height * 0.5,
-      Math.max(bgCanvas.width, bgCanvas.height) * 0.85
-    );
-    if (isDark) {
-      grad.addColorStop(0, 'rgba(212, 175, 55, 0.11)');
-      grad.addColorStop(0.55, 'rgba(18, 20, 26, 0.25)');
-      grad.addColorStop(1, 'rgba(11, 12, 15, 0.95)');
-    } else {
-      grad.addColorStop(0, 'rgba(166, 121, 18, 0.12)');
-      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.55)');
-      grad.addColorStop(1, 'rgba(245, 244, 240, 0.96)');
-    }
-    bgCtx.fillStyle = grad;
-    bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-    bgCtx.fillStyle = isDark ? 'rgba(212, 175, 55, 0.28)' : 'rgba(166, 121, 18, 0.22)';
-    for (const p of particles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0) p.x = bgCanvas.width;
-      if (p.x > bgCanvas.width) p.x = 0;
-      if (p.y < 0) p.y = bgCanvas.height;
-      if (p.y > bgCanvas.height) p.y = 0;
-
-      bgCtx.beginPath();
-      bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      bgCtx.fill();
+    function resizeBg() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
     }
 
-    requestAnimationFrame(renderBg);
-  }
+    function initParticles() {
+        const count = Math.min(64, Math.floor((window.innerWidth * window.innerHeight) / 30000));
+        particles = Array.from({ length: count }, () => ({
+            x: Math.random() * bgCanvas.width,
+            y: Math.random() * bgCanvas.height,
+            r: Math.random() * 2.2 + 0.8,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35
+        }));
+    }
 
-  resizeBg();
-  initParticles();
-  renderBg();
-  window.addEventListener('resize', () => {
+    function renderBg() {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        const grad = bgCtx.createRadialGradient(
+            bgCanvas.width * 0.78,
+            bgCanvas.height * 0.25,
+            40,
+            bgCanvas.width * 0.5,
+            bgCanvas.height * 0.5,
+            Math.max(bgCanvas.width, bgCanvas.height) * 0.85
+        );
+        if (isDark) {
+            grad.addColorStop(0, 'rgba(212, 175, 55, 0.12)');
+            grad.addColorStop(0.55, 'rgba(18, 20, 28, 0.26)');
+            grad.addColorStop(1, 'rgba(11, 12, 15, 0.96)');
+        } else {
+            grad.addColorStop(0, 'rgba(166, 121, 18, 0.12)');
+            grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.55)');
+            grad.addColorStop(1, 'rgba(245, 244, 240, 0.96)');
+        }
+        bgCtx.fillStyle = grad;
+        bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+        bgCtx.fillStyle = isDark ? 'rgba(212, 175, 55, 0.28)' : 'rgba(166, 121, 18, 0.22)';
+        for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = bgCanvas.width;
+            if (p.x > bgCanvas.width) p.x = 0;
+            if (p.y < 0) p.y = bgCanvas.height;
+            if (p.y > bgCanvas.height) p.y = 0;
+
+            bgCtx.beginPath();
+            bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            bgCtx.fill();
+        }
+
+        requestAnimationFrame(renderBg);
+    }
+
     resizeBg();
     initParticles();
-  });
-
-  /* ========================================================================
-     4. REALISTIC 3D CINEMA CAMERA:
-        - Loads first & moves across screen
-        - Opens display showing site & smoothly expands full-screen
-        - Flies into the right-hand dock card
-        - Follows scroll down across sections
-     ======================================================================== */
-  const introStage = document.getElementById('camera-intro-stage');
-  const intro3DCanvas = document.getElementById('intro-3d-canvas');
-  const monitorFrame = document.getElementById('camera-monitor-frame');
-  const phaseLabel = document.getElementById('intro-phase-label');
-  const skipIntroBtn = document.getElementById('skip-intro');
-  const replayIntroBtn = document.getElementById('replay-intro');
-  const dockSlot = document.getElementById('camera-dock-slot');
-  const sectionIndicator = document.getElementById('scroll-section-indicator');
-
-  let introTimers = [];
-  let introCompleted = false;
-  let rigGroup = null;
-  let lcdHingeGroup = null;
-  let scrollProgress = 0;
-  let activeSectionIndex = 0;
-
-  function clearIntroTimers() {
-    introTimers.forEach((id) => clearTimeout(id));
-    introTimers = [];
-  }
-
-  function dockCameraToCard() {
-    introCompleted = true;
-    clearIntroTimers();
-    document.body.classList.remove('intro-active');
-    monitorFrame.classList.remove('open', 'fullscreen-expand');
-    introStage.classList.add('finished');
-
-    // Place the 3D canvas cleanly inside the right-hand dock slot
-    if (intro3DCanvas.parentElement !== dockSlot) {
-      dockSlot.appendChild(intro3DCanvas);
-    }
-    intro3DCanvas.style.position = 'relative';
-    intro3DCanvas.style.inset = 'auto';
-    intro3DCanvas.style.width = '100%';
-    intro3DCanvas.style.height = '100%';
-    intro3DCanvas.style.opacity = '1';
-    intro3DCanvas.style.pointerEvents = 'none';
-    intro3DCanvas.style.transform = 'none';
-
-    if (window.updateCameraViewport) window.updateCameraViewport();
-  }
-
-  function startCameraSequence() {
-    clearIntroTimers();
-    introCompleted = false;
-    document.body.classList.add('intro-active');
-    introStage.classList.remove('finished');
-
-    // Bring 3D canvas to full screen for intro sweep
-    if (intro3DCanvas.parentElement !== introStage) {
-      introStage.insertBefore(intro3DCanvas, monitorFrame);
-    }
-    intro3DCanvas.style.position = 'fixed';
-    intro3DCanvas.style.inset = '0';
-    intro3DCanvas.style.width = '100%';
-    intro3DCanvas.style.height = '100%';
-    intro3DCanvas.style.opacity = '1';
-    intro3DCanvas.style.transform = 'none';
-
-    monitorFrame.classList.remove('open', 'fullscreen-expand');
-    phaseLabel.textContent = 'CAMERA ENGAGED...';
-    if (window.updateCameraViewport) window.updateCameraViewport();
-
-    // Step 1: Open camera display with website preview
-    introTimers.push(setTimeout(() => {
-      phaseLabel.textContent = 'DISPLAY OPEN • LOADING SITE';
-      monitorFrame.classList.add('open');
-      if (lcdHingeGroup) lcdHingeGroup.rotation.y = 0.75;
-    }, 950));
-
-    // Step 2: Smoothly expand display full-screen
-    introTimers.push(setTimeout(() => {
-      phaseLabel.textContent = 'EXPANDING VIEWPORT';
-      monitorFrame.classList.add('fullscreen-expand');
-      intro3DCanvas.style.opacity = '0.2';
-    }, 2150));
-
-    // Step 3: Fly camera back into the hero right-hand dock card
-    introTimers.push(setTimeout(() => {
-      monitorFrame.classList.remove('fullscreen-expand');
-      monitorFrame.classList.remove('open');
-      intro3DCanvas.style.opacity = '1';
-      dockCameraToCard();
-    }, 3150));
-  }
-
-  skipIntroBtn.addEventListener('click', dockCameraToCard);
-  replayIntroBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    startCameraSequence();
-  });
-
-  if (window.THREE) {
-    const THREE = window.THREE;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.set(0.4, 0.75, 5.6);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    intro3DCanvas.appendChild(renderer.domElement);
-
-    function resizeCameraRenderer() {
-      const parent = intro3DCanvas.parentElement || introStage;
-      const w = parent.clientWidth || window.innerWidth;
-      const h = parent.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    }
-    window.updateCameraViewport = resizeCameraRenderer;
-    resizeCameraRenderer();
-    window.addEventListener('resize', resizeCameraRenderer);
-
-    // Studio Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.9);
-    const keyLight = new THREE.DirectionalLight(0xf6d365, 2.0);
-    keyLight.position.set(4, 6, 5);
-    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.85);
-    fillLight.position.set(-5, 2, 3);
-    scene.add(ambient, keyLight, fillLight);
-
-    // Materials for a more realistic cinema camera rig
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1b1e24, metalness: 0.65, roughness: 0.32 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x2c303a, metalness: 0.75, roughness: 0.25 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.88, roughness: 0.2 });
-    const rodMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.15 });
-    const lensGlassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0f172a,
-      metalness: 0.1,
-      roughness: 0.05,
-      clearcoat: 1.0
-    });
-    const tallyMat = new THREE.MeshStandardMaterial({
-      color: 0xef4444,
-      emissive: 0xef4444,
-      emissiveIntensity: 0.8
+    renderBg();
+    window.addEventListener('resize', () => {
+        resizeBg();
+        initParticles();
     });
 
-    rigGroup = new THREE.Group();
+    const modal = document.getElementById('lightbox-modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const closeModal = document.getElementById('close-modal');
+    let modalOpenState = false;
 
-    // Sculpted Cinema Body + V-Mount Battery Plate at Rear
-    const mainBody = new THREE.Mesh(new THREE.BoxGeometry(1.42, 1.06, 1.24), bodyMat);
-    rigGroup.add(mainBody);
-
-    const vMount = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.88, 0.22), trimMat);
-    vMount.position.set(0, 0.02, -0.72);
-    rigGroup.add(vMount);
-
-    // Top Cheese Plate, Handle & Tally Light
-    const topPlate = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.1, 0.95), trimMat);
-    topPlate.position.set(0, 0.58, -0.05);
-    rigGroup.add(topPlate);
-
-    const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.95, 16), bodyMat);
-    handleBar.rotation.z = Math.PI / 2;
-    handleBar.position.set(0, 0.86, -0.05);
-    const riserL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.26, 0.12), trimMat);
-    riserL.position.set(-0.42, 0.73, -0.05);
-    const riserR = riserL.clone();
-    riserR.position.x = 0.42;
-
-    const tally = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.06), tallyMat);
-    tally.position.set(0.45, 0.64, 0.42);
-    rigGroup.add(handleBar, riserL, riserR, tally);
-
-    // Dual 15mm Support Rods + Baseplate
-    const baseplate = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.16, 1.45), trimMat);
-    baseplate.position.set(0, -0.61, 0.1);
-    const rodL = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 2.2, 16), rodMat);
-    rodL.rotation.x = Math.PI / 2;
-    rodL.position.set(-0.42, -0.64, 0.35);
-    const rodR = rodL.clone();
-    rodR.position.x = 0.42;
-    rigGroup.add(baseplate, rodL, rodR);
-
-    // Multi-Ring Cinema Prime Lens + Front Glass
-    const lensMount = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.16, 32), goldMat);
-    lensMount.rotation.x = Math.PI / 2;
-    lensMount.position.set(0, -0.02, 0.68);
-
-    const lensBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.95, 32), bodyMat);
-    lensBarrel.rotation.x = Math.PI / 2;
-    lensBarrel.position.set(0, -0.02, 1.18);
-
-    const focusGear = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.028, 12, 36), goldMat);
-    focusGear.position.set(0, -0.02, 1.32);
-
-    const irisGear = new THREE.Mesh(new THREE.TorusGeometry(0.455, 0.022, 12, 36), trimMat);
-    irisGear.position.set(0, -0.02, 1.02);
-
-    const frontGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.04, 32), lensGlassMat);
-    frontGlass.rotation.x = Math.PI / 2;
-    frontGlass.position.set(0, -0.02, 1.66);
-    rigGroup.add(lensMount, lensBarrel, focusGear, irisGear, frontGlass);
-
-    // Matte Box with Top & Side Flags
-    const matteFrame = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.84, 0.34), bodyMat);
-    matteFrame.position.set(0, -0.02, 1.84);
-    const topFlag = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.03, 0.42), trimMat);
-    topFlag.position.set(0, 0.45, 1.98);
-    topFlag.rotation.x = -0.22;
-    const sideFlagL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.78, 0.38), trimMat);
-    sideFlagL.position.set(-0.6, -0.02, 1.96);
-    sideFlagL.rotation.y = -0.15;
-    const sideFlagR = sideFlagL.clone();
-    sideFlagR.position.x = 0.6;
-    sideFlagR.rotation.y = 0.15;
-    rigGroup.add(matteFrame, topFlag, sideFlagL, sideFlagR);
-
-    // Hinged Flip-Out LCD Monitor on Left Side
-    lcdHingeGroup = new THREE.Group();
-    lcdHingeGroup.position.set(-0.74, 0.06, -0.15);
-    const lcdBody = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.66, 1.02), trimMat);
-    lcdBody.position.set(-0.05, 0, 0);
-    const lcdScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.56), goldMat);
-    lcdScreen.rotation.y = -Math.PI / 2;
-    lcdScreen.position.set(-0.088, 0, 0);
-    lcdHingeGroup.add(lcdBody, lcdScreen);
-    rigGroup.add(lcdHingeGroup);
-
-    scene.add(rigGroup);
-
-    const startTime = performance.now();
-
-    function animateCamera(now) {
-      requestAnimationFrame(animateCamera);
-      const t = (now - startTime) * 0.001;
-
-      if (!introCompleted) {
-        // Sweep across the screen during initial load
-        rigGroup.position.x = Math.sin(Math.min(t * 1.4, Math.PI)) * 1.15 - 0.35;
-        rigGroup.position.y = Math.cos(t * 1.6) * 0.18;
-        rigGroup.rotation.y = -0.55 + Math.sin(t * 1.2) * 0.45;
-        rigGroup.rotation.x = 0.12 + Math.sin(t * 1.5) * 0.08;
-      } else {
-        // Scroll-driven motion across sections + subtle idle breathing
-        const sectionAngle = activeSectionIndex * 0.28;
-        rigGroup.position.x = Math.sin(scrollProgress * Math.PI * 2) * 0.22;
-        rigGroup.position.y = Math.sin(t * 1.2) * 0.06 - scrollProgress * 0.15;
-        rigGroup.rotation.y = -0.35 + sectionAngle + Math.sin(t * 0.85) * 0.14;
-        rigGroup.rotation.x = 0.12 + (scrollProgress - 0.5) * 0.22 + Math.cos(t * 0.7) * 0.05;
-      }
-
-      renderer.render(scene, camera);
+    function openLightbox(title, desc, imgSrc) {
+        modalTitle.textContent = title;
+        modalDesc.textContent = desc;
+        modalImg.src = imgSrc;
+        modalImg.alt = title;
+        modal.classList.add('open');
+        document.body.classList.add('modal-open');
+        modalOpenState = true;
     }
 
-    requestAnimationFrame(animateCamera);
-    startCameraSequence();
-  }
+    function hideModal() {
+        modal.classList.remove('open');
+        document.body.classList.remove('modal-open');
+        modalOpenState = false;
+    }
 
-  /* ========================================================================
-     5. SCROLL TRACKER ACROSS SECTIONS
-     ======================================================================== */
-  const trackedSections = Array.from(document.querySelectorAll('[data-section-label]'));
+    closeModal.addEventListener('click', hideModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
 
-  function handleScrollSections() {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    scrollProgress = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    const trailStage = document.getElementById('hero-trail-stage');
+    const centerLogo = document.getElementById('hero-center-logo');
+    const trailCards = Array.from(document.querySelectorAll('.trail-card'));
+    const cardTilts = [-8, 3, -5, 6, -3, 7];
 
-    const midY = window.scrollY + window.innerHeight * 0.42;
-    trackedSections.forEach((sec, idx) => {
-      const top = sec.offsetTop;
-      const bottom = top + sec.offsetHeight;
-      if (midY >= top && midY < bottom) {
-        activeSectionIndex = idx;
-        const label = sec.getAttribute('data-section-label');
-        if (sectionIndicator) {
-          sectionIndicator.textContent = `SCANNING • ${label}`;
+    let trailProgress = 0;
+    let hoveredTrailCard = null;
+    let lastTime = performance.now();
+    const introStartTime = performance.now();
+
+    /*
+     * 0.00s - 0.85s : Logo appears; images start very small (0.12) near center
+     * 0.85s - 1.55s : Images grow to 50% (0.50) and expand into orbit ring
+     * 1.55s - 2.95s : Images orbit around the logo at 50% scale
+     * 2.95s - 3.55s : Logo goes into black hole
+     * 3.55s - 4.35s : Images grow to 100% (1.0) and arrange into carousel sequence
+     */
+    const TINY_END = 0.85;
+    const GROW_50_END = 1.55;
+    const ORBIT_END = 2.95;
+    const BLACKHOLE_END = 3.55;
+    const FULL_100_END = 4.35;
+
+    function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+    }
+
+    function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    function clamp01(v) {
+        return Math.max(0, Math.min(1, v));
+    }
+
+    trailCards.forEach((card) => {
+        card.addEventListener('mouseenter', () => {
+            hoveredTrailCard = card;
+        });
+        card.addEventListener('mouseleave', () => {
+            if (hoveredTrailCard === card) hoveredTrailCard = null;
+        });
+        card.addEventListener('click', () => {
+            openLightbox(card.dataset.title, card.dataset.desc, card.dataset.img);
+        });
+    });
+
+    function updateTrail(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const elapsed = (now - introStartTime) / 1000;
+        const stageW = trailStage.clientWidth;
+        const stageH = trailStage.clientHeight;
+        const cardW = trailCards[0] ? trailCards[0].offsetWidth : 210;
+        const cardH = trailCards[0] ? trailCards[0].offsetHeight : 200;
+
+        if (centerLogo) {
+            if (elapsed < ORBIT_END) {
+                centerLogo.classList.add('visible');
+                centerLogo.classList.remove('blackhole');
+            } else {
+                centerLogo.classList.remove('visible');
+                centerLogo.classList.add('blackhole');
+            }
         }
-      }
+
+        const startX = -cardW * 0.12;
+        const startY = stageH - cardH * 0.72;
+        const endX = stageW - cardW * 0.58;
+        const endY = -cardH * 0.12;
+
+        const cx = stageW * 0.5 - cardW * 0.5;
+        const cy = stageH * 0.5 - cardH * 0.5;
+        const orbitRadiusX = Math.min(stageW * 0.32, 205);
+        const orbitRadiusY = Math.min(stageH * 0.30, 175);
+
+        if (elapsed >= FULL_100_END && !hoveredTrailCard && !modalOpenState) {
+            trailProgress = (trailProgress + dt * 0.055) % 1;
+        }
+
+        const total = trailCards.length;
+
+        trailCards.forEach((card, idx) => {
+            const t = (trailProgress + idx / total) % 1;
+            const curveX = Math.sin(t * Math.PI) * (stageW * 0.045);
+            const curveY = -Math.sin(t * Math.PI * 1.1) * (stageH * 0.06);
+            const carouselX = startX + (endX - startX) * t + curveX;
+            const carouselY = startY + (endY - startY) * t + curveY;
+            const carouselFade = Math.min(1, t / 0.1, (1 - t) / 0.1);
+            const baseTilt = cardTilts[idx % cardTilts.length];
+            const finalScale = 0.92 + Math.sin(t * Math.PI) * 0.08;
+
+            const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
+            const ringX = cx + Math.cos(angle) * orbitRadiusX;
+            const ringY = cy + Math.sin(angle) * orbitRadiusY;
+
+            let x = carouselX;
+            let y = carouselY;
+            let scale = finalScale;
+            let opacity = carouselFade;
+            let tilt = baseTilt;
+            let zIndex = String(Math.round(6 + t * 18));
+
+            if (elapsed < TINY_END) {
+                const p = easeOutCubic(clamp01(elapsed / TINY_END));
+                x = cx + Math.cos(angle) * (orbitRadiusX * 0.25 * p);
+                y = cy + Math.sin(angle) * (orbitRadiusY * 0.25 * p);
+                scale = 0.12;
+                opacity = clamp01(p * 1.2);
+                tilt = 0;
+                zIndex = '8';
+            } else if (elapsed < GROW_50_END) {
+                const p = easeOutCubic(clamp01((elapsed - TINY_END) / (GROW_50_END - TINY_END)));
+                const startTinyX = cx + Math.cos(angle) * (orbitRadiusX * 0.25);
+                const startTinyY = cy + Math.sin(angle) * (orbitRadiusY * 0.25);
+                x = startTinyX + (ringX - startTinyX) * p;
+                y = startTinyY + (ringY - startTinyY) * p;
+                scale = 0.12 + p * 0.38;
+                opacity = 1;
+                tilt = (idx % 2 === 0 ? -1 : 1) * (6 * (1 - p));
+                zIndex = '10';
+            } else if (elapsed < ORBIT_END) {
+                const orbitT = easeInOutCubic(clamp01((elapsed - GROW_50_END) / (ORBIT_END - GROW_50_END)));
+                const orbitAngle = angle + orbitT * Math.PI * 2;
+                x = cx + Math.cos(orbitAngle) * orbitRadiusX;
+                y = cy + Math.sin(orbitAngle) * orbitRadiusY;
+                scale = 0.5;
+                opacity = 1;
+                tilt = Math.sin(orbitAngle) * 6;
+                zIndex = '10';
+            } else if (elapsed < BLACKHOLE_END) {
+                const p = easeInOutCubic(clamp01((elapsed - ORBIT_END) / (BLACKHOLE_END - ORBIT_END)));
+                const orbitAngle = angle + Math.PI * 2;
+                const lastRingX = cx + Math.cos(orbitAngle) * orbitRadiusX;
+                const lastRingY = cy + Math.sin(orbitAngle) * orbitRadiusY;
+                x = lastRingX + (carouselX - lastRingX) * (p * 0.35);
+                y = lastRingY + (carouselY - lastRingY) * (p * 0.35);
+                scale = 0.5 + p * 0.15;
+                opacity = 1;
+                tilt = baseTilt * (p * 0.4);
+                zIndex = String(12 + idx);
+            } else if (elapsed < FULL_100_END) {
+                const p = easeInOutCubic(clamp01((elapsed - BLACKHOLE_END) / (FULL_100_END - BLACKHOLE_END)));
+                const orbitAngle = angle + Math.PI * 2;
+                const midX = cx + Math.cos(orbitAngle) * orbitRadiusX;
+                const midY = cy + Math.sin(orbitAngle) * orbitRadiusY;
+                const bhStartX = midX + (carouselX - midX) * 0.35;
+                const bhStartY = midY + (carouselY - midY) * 0.35;
+
+                x = bhStartX + (carouselX - bhStartX) * p;
+                y = bhStartY + (carouselY - bhStartY) * p;
+                scale = 0.65 + (finalScale - 0.65) * p;
+                opacity = 1 - (1 - carouselFade) * p;
+                tilt = baseTilt * (0.4 + 0.6 * p);
+                zIndex = String(Math.round(8 + t * 18));
+            }
+
+            const isHovered = hoveredTrailCard === card;
+            if (isHovered && elapsed >= FULL_100_END) {
+                scale = 1.14;
+                tilt = 0;
+                y -= 14;
+                zIndex = '40';
+            }
+
+            card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+            card.style.opacity = clamp01(opacity).toFixed(3);
+            card.style.zIndex = zIndex;
+        });
+
+        requestAnimationFrame(updateTrail);
+    }
+
+    requestAnimationFrame(updateTrail);
+
+    const carousel = document.getElementById('shoot-carousel');
+    const wrapper = document.getElementById('carousel-wrapper');
+    const slides = Array.from(carousel.querySelectorAll('.shoot-card'));
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const dotsContainer = document.getElementById('carousel-dots');
+    const prevBtn = document.getElementById('prev-slide');
+    const nextBtn = document.getElementById('next-slide');
+    const toggleAutoBtn = document.getElementById('toggle-autoplay');
+
+    let dots = [];
+    let currentIndex = 0;
+    let autoEnabled = true;
+    let isHovered = false;
+
+    function visibleSlides() {
+        return slides.filter((s) => s.style.display !== 'none');
+    }
+
+    function getMaxSlideIndex() {
+        const list = visibleSlides();
+        if (!list.length) return 0;
+        const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+        const uniqueOffsets = [];
+        list.forEach((slide) => {
+            const left = Math.min(maxScroll, Math.max(0, slide.offsetLeft - carousel.offsetLeft));
+            if (!uniqueOffsets.some((prev) => Math.abs(prev - left) < 4)) {
+                uniqueOffsets.push(left);
+            }
+        });
+        return Math.max(0, uniqueOffsets.length - 1);
+    }
+
+    function rebuildDots() {
+        const stepCount = getMaxSlideIndex() + 1;
+        if (currentIndex >= stepCount) currentIndex = 0;
+        dotsContainer.innerHTML = '';
+        dots = Array.from({ length: stepCount }, (_, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `dot${i === currentIndex ? ' active' : ''}`;
+            btn.dataset.index = String(i);
+            btn.setAttribute('aria-label', `Slide ${i + 1}`);
+            btn.addEventListener('click', () => goToSlide(i));
+            dotsContainer.appendChild(btn);
+            return btn;
+        });
+    }
+
+    function goToSlide(index) {
+        const list = visibleSlides();
+        if (!list.length) return;
+        const maxIdx = getMaxSlideIndex();
+        const count = maxIdx + 1;
+        currentIndex = ((index % count) + count) % count;
+
+        const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+        const targetSlide = list[Math.min(currentIndex, list.length - 1)];
+        const targetLeft = Math.min(maxScroll, Math.max(0, targetSlide.offsetLeft - carousel.offsetLeft));
+        carousel.scrollTo({ left: targetLeft, behavior: 'smooth' });
+        dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+    }
+
+    function advanceSlide() {
+        if (!autoEnabled || isHovered) return;
+        goToSlide(currentIndex + 1);
+    }
+
+    setInterval(advanceSlide, 2000);
+
+    toggleAutoBtn.addEventListener('click', () => {
+        autoEnabled = !autoEnabled;
+        toggleAutoBtn.textContent = autoEnabled ? 'Auto: ON' : 'Auto: PAUSED';
+        toggleAutoBtn.setAttribute('aria-pressed', String(autoEnabled));
     });
-  }
 
-  window.addEventListener('scroll', handleScrollSections, { passive: true });
-  handleScrollSections();
+    wrapper.addEventListener('mouseenter', () => { isHovered = true; });
+    wrapper.addEventListener('mouseleave', () => { isHovered = false; });
 
-  /* ========================================================================
-     6. ALWAYS-ON AUTO SHOOT CAROUSEL + FILTERS + LIGHTBOX
-     ======================================================================== */
-  const carousel = document.getElementById('shoot-carousel');
-  const wrapper = document.getElementById('carousel-wrapper');
-  const slides = Array.from(carousel.querySelectorAll('.shoot-card'));
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const dots = Array.from(document.querySelectorAll('.dot'));
-  const prevBtn = document.getElementById('prev-slide');
-  const nextBtn = document.getElementById('next-slide');
-  const toggleAutoBtn = document.getElementById('toggle-autoplay');
-
-  let currentIndex = 0;
-  let autoEnabled = true;
-  let isHovered = false;
-
-  function visibleSlides() {
-    return slides.filter((s) => s.style.display !== 'none');
-  }
-
-  function goToSlide(index) {
-    const list = visibleSlides();
-    if (!list.length) return;
-    currentIndex = ((index % list.length) + list.length) % list.length;
-    const target = list[currentIndex];
-    carousel.scrollTo({ left: target.offsetLeft - carousel.offsetLeft, behavior: 'smooth' });
-    dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
-  }
-
-  function advanceSlide() {
-    if (!autoEnabled || isHovered) return;
-    goToSlide(currentIndex + 1);
-  }
-
-  setInterval(advanceSlide, 3600);
-
-  toggleAutoBtn.addEventListener('click', () => {
-    autoEnabled = !autoEnabled;
-    toggleAutoBtn.textContent = autoEnabled ? 'Auto: ON' : 'Auto: PAUSED';
-    toggleAutoBtn.setAttribute('aria-pressed', String(autoEnabled));
-  });
-
-  wrapper.addEventListener('mouseenter', () => { isHovered = true; });
-  wrapper.addEventListener('mouseleave', () => { isHovered = false; });
-
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      const filter = btn.dataset.filter;
-      slides.forEach((slide) => {
-        const show = filter === 'all' || slide.dataset.category === filter;
-        slide.style.display = show ? 'flex' : 'none';
-      });
-      goToSlide(0);
+    filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+            slides.forEach((slide) => {
+                const show = filter === 'all' || slide.dataset.category === filter;
+                slide.style.display = show ? 'flex' : 'none';
+            });
+            currentIndex = 0;
+            rebuildDots();
+            goToSlide(0);
+        });
     });
-  });
 
-  prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
-  nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+    prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
 
-  dots.forEach((dot) => {
-    dot.addEventListener('click', () => goToSlide(Number(dot.dataset.index)));
-  });
-
-  // Lightbox modal
-  const modal = document.getElementById('lightbox-modal');
-  const modalImg = document.getElementById('modal-img');
-  const modalTitle = document.getElementById('modal-title');
-  const modalDesc = document.getElementById('modal-desc');
-  const closeModal = document.getElementById('close-modal');
-
-  slides.forEach((card) => {
-    card.addEventListener('click', () => {
-      modalTitle.textContent = card.dataset.title;
-      modalDesc.textContent = card.dataset.desc;
-      modalImg.src = card.dataset.img;
-      modalImg.alt = card.dataset.title;
-      modal.classList.add('open');
-      isHovered = true;
+    rebuildDots();
+    window.addEventListener('resize', () => {
+        rebuildDots();
+        goToSlide(currentIndex);
     });
-  });
 
-  function hideModal() {
-    modal.classList.remove('open');
-    isHovered = false;
-  }
-
-  closeModal.addEventListener('click', hideModal);
-  modal.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
-
-  /* ========================================================================
-     7. WHATSAPP ENQUIRY (+91 93098 01216)
-     ======================================================================== */
-  const serviceSelect = document.getElementById('service-select');
-  document.querySelectorAll('.service-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (link.dataset.service) serviceSelect.value = link.dataset.service;
+    slides.forEach((card) => {
+        card.addEventListener('click', () => {
+            openLightbox(card.dataset.title, card.dataset.desc, card.dataset.img);
+        });
     });
-  });
 
-  document.getElementById('enquiry-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = document.getElementById('client-name').value.trim();
-    const phone = document.getElementById('client-phone').value.trim();
-    const service = serviceSelect.value;
-    const notes = document.getElementById('project-notes').value.trim();
+    const serviceSelect = document.getElementById('service-select');
+    document.querySelectorAll('.service-link').forEach((link) => {
+        link.addEventListener('click', () => {
+            if (link.dataset.service) serviceSelect.value = link.dataset.service;
+        });
+    });
 
-    const text = [
-      'Hello Ganesh Pixelora,',
-      `Name: ${name}`,
-      phone ? `Phone: ${phone}` : null,
-      `Service: ${service}`,
-      `Email: ganeshpixelora@gmail.com`,
-      notes ? `Details: ${notes}` : null
-    ].filter(Boolean).join('\n');
+    document.getElementById('enquiry-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('client-name').value.trim();
+        const phone = document.getElementById('client-phone').value.trim();
+        const service = serviceSelect.value;
+        const notes = document.getElementById('project-notes').value.trim();
 
-    window.open(`https://wa.me/${STUDIO_PHONE}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-  });
+        const text = [
+            'Hello Ganesh Pixelora,',
+            `Name: ${name}`,
+            phone ? `Phone: ${phone}` : null,
+            `Service: ${service}`,
+            `Email: ganeshpixelora@gmail.com`,
+            notes ? `Details: ${notes}` : null
+        ].filter(Boolean).join('\n');
+
+        window.open(`https://wa.me/${STUDIO_PHONE}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    });
 })();
